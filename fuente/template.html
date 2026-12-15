@@ -40,13 +40,16 @@
 
 
   /* Escena de brindis: viewport de 390 x 844, el contenido sube con el scroll */
-  .wrap{position:relative;height:2044px}
-  .escena{position:sticky;top:0;width:390px;height:844px;margin:0 auto;overflow:hidden;background:var(--fondo);transition:background-color .3s}
+  .wrap{position:relative;height:calc(100vh + 1745px);height:calc(100svh + 1745px)}
+  .escena{position:sticky;top:0;width:390px;height:100vh;height:100svh;margin:0 auto;overflow:hidden;background:var(--fondo);transition:background-color .3s}
   .escena .pantalla{position:absolute;top:0;left:0;margin:0;will-change:transform}
   .copa,.spark{position:absolute;left:0;top:0;z-index:2;color:var(--dibujo);will-change:transform;transform-origin:50% 50%;pointer-events:none}
   .copa svg,.spark svg{display:block;width:100%;height:100%;overflow:visible}
   .spark{opacity:1}
-  @media (prefers-reduced-motion:reduce){.wrap{height:844px}}
+  /* Sin animación (reduced motion o sin GSAP): página estática completa */
+  .estatico .wrap{height:auto}
+  .estatico .escena{position:relative;height:1724px}
+  .estatico .escena .pantalla{transform:none!important}
 
   /* Selector de color (control de desarrollo) */
   .selector{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;background:rgba(20,14,12,.82);font:14px/1 system-ui,Arial,sans-serif;color:#fff}
@@ -102,24 +105,28 @@ const sp2 = document.getElementById('sp2');
 const arboles = document.querySelectorAll('.x-arbol');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* Al cargar se ve la página desde arriba de todo (pant 0); las copas esperan fuera de pantalla, abajo */
+const ARRIBA = {pant:0, cL:{x:-24, y:1000}, cR:{x:307, y:1000}};
 const INICIO = {pant:-272, cL:{x:-24, y:728}, cR:{x:307, y:728}};
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
 const MEDIO  = {pant:-432, cL:{x:87,  y:345}, cR:{x:193, y:325}};   // choque en el centro de la pantalla (x ≈ 195)
 const FIN    = {pant:-662, cL:{x:82,  y:143}, cR:{x:185, y:123}};
 
 if (typeof gsap === 'undefined' || reduce){
-  /* Sin GSAP o con reduced motion: estado final fijo */
-  pantalla.style.transform = `translateY(${FIN.pant}px)`;
-  copaL.style.transform = `translate(${FIN.cL.x}px, ${FIN.cL.y}px) rotate(10deg)`;
-  copaR.style.transform = `translate(${FIN.cR.x}px, ${FIN.cR.y}px) rotate(-10deg)`;
-  sp1.style.transform = 'translate(158px, 122px)';
-  sp2.style.transform = 'translate(200px, 99px)';
+  /* Sin GSAP o con reduced motion: página completa, sin mover, con las copas brindando en su lugar final */
+  document.body.classList.add('estatico');
+  copaL.style.transform = `translate(${FIN.cL.x}px, ${FIN.cL.y - FIN.pant}px)`;
+  copaR.style.transform = `translate(${FIN.cR.x}px, ${FIN.cR.y - FIN.pant}px)`;
+  sp1.style.transform = `translate(158px, ${122 - FIN.pant}px)`;
+  sp2.style.transform = `translate(200px, ${99 - FIN.pant}px)`;
   arboles.forEach(el => el.style.opacity = 0);
 } else {
   gsap.registerPlugin(ScrollTrigger);
-  gsap.set(pantalla, {y: INICIO.pant});
+  gsap.set(pantalla, {y: ARRIBA.pant});
   gsap.set([copaL, copaR], {transformOrigin: '50% 50%'});
-  gsap.set(copaL, {x: INICIO.cL.x, y: INICIO.cL.y});
-  gsap.set(copaR, {x: INICIO.cR.x, y: INICIO.cR.y});
+  gsap.set(copaL, {x: ARRIBA.cL.x, y: ARRIBA.cL.y});
+  gsap.set(copaR, {x: ARRIBA.cR.x, y: ARRIBA.cR.y});
   gsap.set([sp1, sp2], {scale: 0, transformOrigin: '50% 50%'});
   gsap.set(sp1, {x: 172, y: 300});
   gsap.set(sp2, {x: 212, y: 282});
@@ -128,23 +135,27 @@ if (typeof gsap === 'undefined' || reduce){
     defaults: {ease: 'power2.inOut'},
     scrollTrigger: {trigger: wrap, start: 'top top', end: 'bottom bottom', scrub: 1.2}
   });
-  /* Tramo 1 (0 a 1): las copas llegan al centro de la pantalla, la portada sube, el árbol se desvanece a la mitad */
-  tl.to(pantalla, {y: MEDIO.pant, duration: 1}, 0)
-    .to(copaL, {x: MEDIO.cL.x, y: MEDIO.cL.y, duration: 1}, 0)
-    .to(copaR, {x: MEDIO.cR.x, y: MEDIO.cR.y, duration: 1}, 0)
-    .to(arboles, {opacity: 0.45, duration: 1, ease: 'none'}, 0)
-  /* Choque en el centro (1 a 1.3): inclinación de las copas y chispas */
-    .to(copaL, {rotation: 10, duration: 0.3, ease: 'back.out(2)'}, 1)
-    .to(copaR, {rotation: -10, duration: 0.3, ease: 'back.out(2)'}, 1)
-    .to(sp1, {scale: 1, duration: 0.25, ease: 'back.out(3)'}, 1.05)
-    .to(sp2, {scale: 1, duration: 0.25, ease: 'back.out(3)'}, 1.12)
-  /* Tramo 2 (1.2 a 2.2): las copas y las chispas suben a su lugar final, la portada sale, el árbol desaparece */
-    .to(pantalla, {y: FIN.pant, duration: 1}, 1.2)
-    .to(copaL, {x: FIN.cL.x, y: FIN.cL.y, rotation: 0, duration: 1}, 1.2)
-    .to(copaR, {x: FIN.cR.x, y: FIN.cR.y, rotation: 0, duration: 1}, 1.2)
-    .to(sp1, {x: 158, y: 122, duration: 1}, 1.2)
-    .to(sp2, {x: 200, y: 99, duration: 1}, 1.2)
-    .to(arboles, {opacity: 0, duration: 1, ease: 'none'}, 1.2);
+  /* Tramo 0 (0 a 1): se lee la portada completa y sube hasta el punto de partida del brindis; entran las copas */
+  tl.to(pantalla, {y: INICIO.pant, duration: 1, ease: 'none'}, 0)
+    .to(copaL, {y: INICIO.cL.y, duration: 1, ease: 'none'}, 0)
+    .to(copaR, {y: INICIO.cR.y, duration: 1, ease: 'none'}, 0);
+  /* Tramo 1 (1 a 2): las copas llegan al centro de la pantalla, la portada sube, el árbol se desvanece a la mitad */
+  tl.to(pantalla, {y: MEDIO.pant, duration: 1}, 1.0)
+    .to(copaL, {x: MEDIO.cL.x, y: MEDIO.cL.y, duration: 1}, 1.0)
+    .to(copaR, {x: MEDIO.cR.x, y: MEDIO.cR.y, duration: 1}, 1.0)
+    .to(arboles, {opacity: 0.45, duration: 1, ease: 'none'}, 1.0)
+  /* Choque en el centro (2 a 2.3): inclinación de las copas y chispas */
+    .to(copaL, {rotation: 10, duration: 0.3, ease: 'back.out(2)'}, 2.0)
+    .to(copaR, {rotation: -10, duration: 0.3, ease: 'back.out(2)'}, 2.0)
+    .to(sp1, {scale: 1, duration: 0.25, ease: 'back.out(3)'}, 2.05)
+    .to(sp2, {scale: 1, duration: 0.25, ease: 'back.out(3)'}, 2.12)
+  /* Tramo 2 (2.2 a 3.2): las copas y las chispas suben a su lugar final, la portada sale, el árbol desaparece */
+    .to(pantalla, {y: FIN.pant, duration: 1}, 2.2)
+    .to(copaL, {x: FIN.cL.x, y: FIN.cL.y, rotation: 0, duration: 1}, 2.2)
+    .to(copaR, {x: FIN.cR.x, y: FIN.cR.y, rotation: 0, duration: 1}, 2.2)
+    .to(sp1, {x: 158, y: 122, duration: 1}, 2.2)
+    .to(sp2, {x: 200, y: 99, duration: 1}, 2.2)
+    .to(arboles, {opacity: 0, duration: 1, ease: 'none'}, 2.2);
 }
 
 const botones = document.querySelectorAll('.selector button');
