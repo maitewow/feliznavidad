@@ -40,6 +40,18 @@
   .ver-menu{position:absolute;left:146px;top:1120px;z-index:3;display:block;padding:14px 0 4px;border-bottom:1px solid var(--tinta);font-family:var(--mono);font-weight:400;font-size:12px;line-height:12px;letter-spacing:.84px;color:var(--tinta);text-decoration:none;white-space:pre;-webkit-tap-highlight-color:transparent}
   .ver-menu::before{content:"";position:absolute;inset:-6px -12px -14px}
   .ver-menu:focus-visible{outline:2px solid var(--tinta);outline-offset:4px}
+  /* Bottom sheet del menú (diseño "Menu modal" de Figma, versión light) */
+  .sheet{position:fixed;top:0;bottom:0;left:50%;z-index:30;width:390px;max-width:100%;background:#454820;transform:translate(-50%,100%);transition:transform .38s cubic-bezier(.4,0,1,1);will-change:transform}
+  .sheet.abierto{transform:translate(-50%,0);transition:transform .55s cubic-bezier(.22,1,.36,1)}
+  .sheet[hidden]{display:none}
+  .sheet-scroll{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .menu-arte{display:block;width:390px;height:auto;max-width:none}
+  .sheet-cerrar{position:absolute;top:0;right:0;width:56px;height:56px;padding:0;border:0;background:transparent;color:#C4B496;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+  .sheet-cerrar svg{width:16px;height:16px}
+  .sheet-cerrar:focus-visible{outline:2px solid #C4B496;outline-offset:-8px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  html.menu-abierto{overflow:hidden}
+  @media (prefers-reduced-motion:reduce){.sheet,.sheet.abierto{transition:none}}
   .foto{left:105px;top:303px;width:182px;height:144px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25)) drop-shadow(0 2px 4px rgba(0,0,0,.12))}
 
 
@@ -90,6 +102,20 @@
   <div class="spark" id="sp1" style="width:26px;height:27px"><!--SP1--></div>
   <div class="spark" id="sp2" style="width:14px;height:22px"><!--SP2--></div>
 </div></div>
+
+<div class="sheet" id="menu" role="dialog" aria-modal="true" aria-labelledby="menu-titulo" hidden>
+  <div class="sheet-scroll">
+    <!--MENU_SVG-->
+    <div class="sr-only">
+      <h2 id="menu-titulo">Menú</h2>
+      <h3>Picoteo</h3><ul><li>Paté</li><li>Quesos</li><li>Gildas</li><li>Frutos</li></ul>
+      <h3>Principales</h3><ul><li>Vitel toné</li><li>Pollo a las hierbas</li><li>Ensalada de verano con queso halloumi</li><li>Ensalada de repollo, manzana, dátiles y cebolla morada</li></ul>
+      <h3>Postre</h3><ul><li>Tiramisú</li></ul>
+      <h3>Bebidas</h3><ul><li>Naranjo de Chile</li><li>Torrontés de Salta</li><li>Vino espumante</li><li>Sidra de manzana</li></ul>
+    </div>
+  </div>
+  <button class="sheet-cerrar" type="button" aria-label="Cerrar menú"><svg viewBox="362.5 14.5 15 15" aria-hidden="true"><path d="M377.5 15.5611L371.052 22L377.5 28.4389L376.437 29.5L369.989 23.0611L363.563 29.478L362.501 28.4169L368.926 22L362.5 15.5831L363.563 14.522L369.989 20.9389L376.438 14.5L377.5 15.5611Z" fill="currentColor"/></svg></button>
+</div>
 
 <nav class="selector" aria-label="Color de la invitación">
   <span>Color</span>
@@ -174,6 +200,35 @@ if (typeof gsap === 'undefined' || reduce){
     .to(sp1, {y: () => 122 - resto(), duration: durResto, ease: 'none'}, 3.2)
     .to(sp2, {y: () => 99 - resto(), duration: durResto, ease: 'none'}, 3.2);
 }
+
+/* Bottom sheet del menú: sube al tocar "Ver menú" y baja al cerrar */
+const sheet = document.getElementById('menu');
+const sheetScroll = sheet.querySelector('.sheet-scroll');
+const cta = document.querySelector('.ver-menu');
+const cerrarBtn = sheet.querySelector('.sheet-cerrar');
+let cerrarTimer;
+function abrirMenu(e){
+  if (e) e.preventDefault();
+  clearTimeout(cerrarTimer);
+  sheet.hidden = false;
+  sheetScroll.scrollTop = 0;
+  document.documentElement.classList.add('menu-abierto');
+  sheet.getBoundingClientRect();                 // fuerza el estado inicial antes de animar
+  requestAnimationFrame(() => sheet.classList.add('abierto'));
+  cerrarBtn.focus({preventScroll: true});
+}
+function cerrarMenu(){
+  if (sheet.hidden) return;
+  sheet.classList.remove('abierto');
+  const fin = () => { sheet.hidden = true; document.documentElement.classList.remove('menu-abierto'); cta.focus({preventScroll: true}); };
+  cerrarTimer = setTimeout(fin, reduce ? 0 : 400);   // misma duración que la transición de cierre
+}
+cta.addEventListener('click', abrirMenu);
+cerrarBtn.addEventListener('click', cerrarMenu);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMenu(); });
+sheet.addEventListener('keydown', e => {             // el foco queda dentro del menú mientras está abierto
+  if (e.key === 'Tab'){ e.preventDefault(); cerrarBtn.focus(); }
+});
 
 const botones = document.querySelectorAll('.selector button');
 botones.forEach(b => b.addEventListener('click', () => {
