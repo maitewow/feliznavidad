@@ -7,6 +7,10 @@ X_START = '<path d="M377.5 15.5611'
 def menu_svg():
     t = open(os.path.join(AQUI, 'menu-light.svg'), encoding='utf8').read()
     inner = re.search(r'<svg[^>]*>(.*)</svg>', t, re.S).group(1)
+    # ilustración de abajo (grupo clip5): color propio por colorway
+    inner = re.sub(r'(<g clip-path="url\(#clip5_[^"]*\)">)(.*?)(</g>)',
+                   lambda m: m.group(1) + re.sub(r'fill="#[0-9A-Fa-f]{6}"', 'style="fill:var(--m-ilus)"', m.group(2)) + m.group(3),
+                   inner, count=1, flags=re.S)
     idx = [0]
     def rol(m):
         i = idx[0]; idx[0] += 1

@@ -45,9 +45,9 @@
   .ver-menu:focus-visible{outline:2px solid var(--tinta);outline-offset:4px}
   /* Bottom sheet del menú (diseño "Menu modal" de Figma, versión light) */
   /* Colores del menú por colorway, tomados de menu-light / menu-red / menu-green */
-  body[data-tema="crema"]{--m-fondo:#454820;--m-logo:#D3BE90;--m-texto:#D3BE90;--m-titulo:#09170D;--m-copas:#AEB97C;--m-x:#C4B496}
-  body[data-tema="bordo"]{--m-fondo:#F0F2DD;--m-logo:#454820;--m-texto:#454820;--m-titulo:#09170D;--m-copas:#660000;--m-x:#C4B496}
-  body[data-tema="oliva"]{--m-fondo:#F0F2DD;--m-logo:#971111;--m-texto:#93866C;--m-titulo:#660000;--m-copas:#93866C;--m-x:#C4B496}
+  body[data-tema="crema"]{--m-fondo:#454820;--m-logo:#D3BE90;--m-texto:#D3BE90;--m-titulo:#09170D;--m-copas:#AEB97C;--m-x:#C4B496;--m-ilus:#AEB97C}
+  body[data-tema="bordo"]{--m-fondo:#F0F2DD;--m-logo:#454820;--m-texto:#454820;--m-titulo:#09170D;--m-copas:#660000;--m-x:#C4B496;--m-ilus:#660000}
+  body[data-tema="oliva"]{--m-fondo:#F0F2DD;--m-logo:#971111;--m-texto:#93866C;--m-titulo:#660000;--m-copas:#93866C;--m-x:#C4B496;--m-ilus:#454820}
   .sheet{position:fixed;top:0;bottom:0;left:50%;z-index:30;width:390px;max-width:100%;background:var(--m-fondo);transform:translate(-50%,100%);transition:transform .38s cubic-bezier(.4,0,1,1);will-change:transform}
   .sheet.abierto{transform:translate(-50%,0);transition:transform .55s cubic-bezier(.22,1,.36,1)}
   .sheet[hidden]{display:none}
