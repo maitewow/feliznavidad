@@ -36,6 +36,10 @@
   .vert{position:absolute;font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.84px;color:var(--texto);writing-mode:vertical-rl;white-space:nowrap;line-height:1}
   .save{left:23px;top:56px;transform:rotate(180deg)}
   .navidad{left:360px;top:794px;transform:rotate(180deg)}
+  /* CTA "Ver menú" (posición y estilo del mockup de Figma) */
+  .ver-menu{position:absolute;left:146px;top:1120px;z-index:3;display:block;padding:14px 0 4px;border-bottom:1px solid var(--tinta);font-family:var(--mono);font-weight:400;font-size:12px;line-height:12px;letter-spacing:.84px;color:var(--tinta);text-decoration:none;white-space:pre;-webkit-tap-highlight-color:transparent}
+  .ver-menu::before{content:"";position:absolute;inset:-6px -12px -14px}
+  .ver-menu:focus-visible{outline:2px solid var(--tinta);outline-offset:4px}
   .foto{left:105px;top:303px;width:182px;height:144px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25)) drop-shadow(0 2px 4px rgba(0,0,0,.12))}
 
 
@@ -75,6 +79,7 @@
   <svg class="abs estrella" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.5l7.1-.6z"/></svg>
   <span class="vert save">SAVE THE DATE</span>
   <span class="vert navidad">NAVIDAD 2026 ®</span>
+  <a class="ver-menu" href="#menu" aria-label="Ver menú">- VER MENU -</a>
 
   <!-- Foto de la estampilla (exportada del diseño) -->
   <img class="abs foto" src="data:image/png;base64,__STAMP__" alt="Foto de la estampilla">
