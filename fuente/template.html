@@ -44,14 +44,18 @@
   .ver-menu::before{content:"";position:absolute;inset:-6px -12px -14px}
   .ver-menu:focus-visible{outline:2px solid var(--tinta);outline-offset:4px}
   /* Bottom sheet del menú (diseño "Menu modal" de Figma, versión light) */
-  .sheet{position:fixed;top:0;bottom:0;left:50%;z-index:30;width:390px;max-width:100%;background:#454820;transform:translate(-50%,100%);transition:transform .38s cubic-bezier(.4,0,1,1);will-change:transform}
+  /* Colores del menú según el colorway: crema → menú oliva; bordó → menú claro en verdes; oliva → menú claro en rojos */
+  body[data-tema="crema"]{--m-fondo:#454820;--m-texto:#D3BE90;--m-titulo:#09170D;--m-copas:#AEB97C;--m-x:#C4B496}
+  body[data-tema="bordo"]{--m-fondo:#F0F2DD;--m-texto:#454820;--m-titulo:#09170D;--m-copas:#454820;--m-x:#454820}
+  body[data-tema="oliva"]{--m-fondo:#F0F2DD;--m-texto:#971111;--m-titulo:#660000;--m-copas:#971111;--m-x:#971111}
+  .sheet{position:fixed;top:0;bottom:0;left:50%;z-index:30;width:390px;max-width:100%;background:var(--m-fondo);transform:translate(-50%,100%);transition:transform .38s cubic-bezier(.4,0,1,1);will-change:transform}
   .sheet.abierto{transform:translate(-50%,0);transition:transform .55s cubic-bezier(.22,1,.36,1)}
   .sheet[hidden]{display:none}
   .sheet-scroll{height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .menu-arte{display:block;width:390px;height:auto;max-width:none}
-  .sheet-cerrar{position:absolute;top:0;right:0;width:56px;height:56px;padding:0;border:0;background:transparent;color:#C4B496;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+  .sheet-cerrar{position:absolute;top:0;right:0;width:56px;height:56px;padding:0;border:0;background:transparent;color:var(--m-x);cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
   .sheet-cerrar svg{width:16px;height:16px}
-  .sheet-cerrar:focus-visible{outline:2px solid #C4B496;outline-offset:-8px}
+  .sheet-cerrar:focus-visible{outline:2px solid var(--m-x);outline-offset:-8px}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   html.menu-abierto{overflow:hidden}
   @media (prefers-reduced-motion:reduce){.sheet,.sheet.abierto{transition:none}}

@@ -52,6 +52,8 @@ html=html.replace('<!--SP2-->',inline_svg(G+'sparkle 2.svg','s2'))
 t=open('menu-light.svg',encoding='utf8').read()
 inner=re.search(r'<svg[^>]*>(.*)</svg>',t,re.S).group(1)
 inner=re.sub(r'\s*<path d="M377.5 15.5611[^>]*/>','',inner)   # la X va en el botón de cerrar
+for hexc,var in {'#454820':'--m-fondo','#D3BE90':'--m-texto','#09170D':'--m-titulo','#AEB97C':'--m-copas'}.items():
+    inner=inner.replace(f'fill="{hexc}"',f'style="fill:var({var})"')   # colores del menú por colorway
 html=html.replace('<!--MENU_SVG-->',f'<svg class="menu-arte" width="390" height="1559" viewBox="0 0 390 1559" fill="none" aria-hidden="true">{inner.strip()}</svg>')
 open('index.html','w',encoding='utf8').write(html)
 print('ok',len(html))
