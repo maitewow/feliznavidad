@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400&display=swap" rel="stylesheet">
+<title>Feliz Navidad · Maqueta estática</title>
+<meta name="claude:search" content="Maqueta móvil de 390 px de una invitación navideña, replicada desde el diseño de Figma con sus exportaciones SVG: título 'Feliz Navidad' y árbol en punto cruz, estampilla con foto y mesa dibujada a mano. Tiene un selector de tres combinaciones de color: crema, bordó y oliva.">
+<style>
+  :root{ --hand:"Segoe Script","Bradley Hand","Comic Sans MS",cursive; --mono:"Chivo Mono",ui-monospace,"Courier New",monospace; }
+  /* Colorways del diseño: fondo, título, árbol, mesa y textos chicos */
+  body[data-tema="crema"]{ --fondo:#F0F2DD; --tinta:#971111; --acento:#454820; --dibujo:#660000; --mesa:#93866C; --texto:#454820; }
+  body[data-tema="bordo"]{ --fondo:#660000; --tinta:#C4B496; --acento:#09170D; --dibujo:#C4B496; --mesa:#C4B496; --texto:#FFFFFF; }
+  body[data-tema="oliva"]{ --fondo:#454820; --tinta:#C4B496; --acento:#1E1E1E; --dibujo:#C4B496; --mesa:#C4B496; --texto:#1E1E1E; }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--fondo);font-family:system-ui,-apple-system,Arial,sans-serif;transition:background-color .3s}
+  /* textura de papel: ruido SVG inline */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.3;z-index:0;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .2  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+  /* Artboard 390 x 1724 */
+  .pantalla{position:relative;z-index:1;width:390px;height:1724px;margin:0 auto;overflow:hidden;background:var(--fondo);transition:background-color .3s}
+  .abs{position:absolute;display:block}
+  .set{display:none;position:absolute;inset:0}
+  body[data-tema="crema"] .set[data-set="crema"],
+  body[data-tema="bordo"] .set[data-set="bordo"],
+  body[data-tema="oliva"] .set[data-set="oliva"]{display:block}
+  .set svg{position:absolute;overflow:visible}
+  .x-titulo,.x-feliz{color:var(--tinta)}
+  .x-arbol{color:var(--acento)}
+  .x-mesa{color:var(--mesa)}
+
+  .estrella{left:18px;top:16px;width:24px;height:24px;fill:var(--texto)}
+  .vert{position:absolute;font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.84px;color:var(--texto);writing-mode:vertical-rl;white-space:nowrap;line-height:1}
+  .save{left:23px;top:56px;transform:rotate(180deg)}
+  .navidad{left:360px;top:794px;transform:rotate(180deg)}
+  .foto{left:105px;top:303px;width:182px;height:144px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25)) drop-shadow(0 2px 4px rgba(0,0,0,.12))}
+
+
+  /* Escena de brindis: viewport de 390 x 844, el contenido sube con el scroll */
+  .wrap{position:relative;height:2044px}
+  .escena{position:sticky;top:0;width:390px;height:844px;margin:0 auto;overflow:hidden;background:var(--fondo);transition:background-color .3s}
+  .escena .pantalla{position:absolute;top:0;left:0;margin:0;will-change:transform}
+  .copa,.spark{position:absolute;left:0;top:0;z-index:2;color:var(--dibujo);will-change:transform;transform-origin:50% 50%;pointer-events:none}
+  .copa svg,.spark svg{display:block;width:100%;height:100%;overflow:visible}
+  .spark{opacity:1}
+  @media (prefers-reduced-motion:reduce){.wrap{height:844px}}
+
+  /* Selector de color (control de desarrollo) */
+  .selector{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:999px;background:rgba(20,14,12,.82);font:14px/1 system-ui,Arial,sans-serif;color:#fff}
+  .selector span{margin-right:4px}
+  .selector button{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.5);padding:0;cursor:pointer;position:relative}
+  .selector button[aria-pressed="true"]{border-color:#fff}
+  .selector button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .sw-crema{background:#F0F2DD}
+  .sw-bordo{background:#660000}
+  .sw-oliva{background:#454820}
+  .selector button i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%}
+  .sw-crema i{background:#BD1F1F}
+  .sw-bordo i{background:#C4B496}
+  .sw-oliva i{background:#C4B496}
+</style>
+</head>
+<body data-tema="crema">
+
+<div class="wrap" id="wrap"><div class="escena" id="escena"><main class="pantalla" id="pantalla" aria-label="Portada Feliz Navidad">
+  <!--SETS-->
+
+  <svg class="abs estrella" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.5l7.1-.6z"/></svg>
+  <span class="vert save">SAVE THE DATE</span>
+  <span class="vert navidad">NAVIDAD 2026 ®</span>
+
+  <!-- Foto de la estampilla (exportada del diseño) -->
+  <img class="abs foto" src="data:image/png;base64,__STAMP__" alt="Foto de la estampilla">
+</main>
+
+  <div class="copa" id="copa-l" style="width:121px;height:175px"><!--COPA_L--></div>
+  <div class="copa" id="copa-r" style="width:145px;height:181px"><!--COPA_R--></div>
+  <div class="spark" id="sp1" style="width:26px;height:27px"><!--SP1--></div>
+  <div class="spark" id="sp2" style="width:14px;height:22px"><!--SP2--></div>
+</div></div>
+
+<nav class="selector" aria-label="Color de la invitación">
+  <span>Color</span>
+  <button class="sw-crema" data-tema="crema" aria-label="Crema" aria-pressed="true"><i></i></button>
+  <button class="sw-bordo" data-tema="bordo" aria-label="Bordó" aria-pressed="false"><i></i></button>
+  <button class="sw-oliva" data-tema="oliva" aria-label="Oliva" aria-pressed="false"><i></i></button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+/* Escena de brindis con GSAP + ScrollTrigger. Estados medidos sobre los frames de Figma. */
+const wrap = document.getElementById('wrap');
+const pantalla = document.getElementById('pantalla');
+const copaL = document.getElementById('copa-l');
+const copaR = document.getElementById('copa-r');
+const sp1 = document.getElementById('sp1');
+const sp2 = document.getElementById('sp2');
+const arboles = document.querySelectorAll('.x-arbol');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const INICIO = {pant:-272, cL:{x:-24, y:728}, cR:{x:307, y:728}};
+const MEDIO  = {pant:-432, cL:{x:87,  y:345}, cR:{x:193, y:325}};   // choque en el centro de la pantalla (x ≈ 195)
+const FIN    = {pant:-662, cL:{x:82,  y:143}, cR:{x:185, y:123}};
+
+if (typeof gsap === 'undefined' || reduce){
+  /* Sin GSAP o con reduced motion: estado final fijo */
+  pantalla.style.transform = `translateY(${FIN.pant}px)`;
+  copaL.style.transform = `translate(${FIN.cL.x}px, ${FIN.cL.y}px) rotate(10deg)`;
+  copaR.style.transform = `translate(${FIN.cR.x}px, ${FIN.cR.y}px) rotate(-10deg)`;
+  sp1.style.transform = 'translate(158px, 122px)';
+  sp2.style.transform = 'translate(200px, 99px)';
+  arboles.forEach(el => el.style.opacity = 0);
+} else {
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.set(pantalla, {y: INICIO.pant});
+  gsap.set([copaL, copaR], {transformOrigin: '50% 50%'});
+  gsap.set(copaL, {x: INICIO.cL.x, y: INICIO.cL.y});
+  gsap.set(copaR, {x: INICIO.cR.x, y: INICIO.cR.y});
+  gsap.set([sp1, sp2], {scale: 0, transformOrigin: '50% 50%'});
+  gsap.set(sp1, {x: 172, y: 300});
+  gsap.set(sp2, {x: 212, y: 282});
+
+  const tl = gsap.timeline({
+    defaults: {ease: 'power2.inOut'},
+    scrollTrigger: {trigger: wrap, start: 'top top', end: 'bottom bottom', scrub: 1.2}
+  });
+  /* Tramo 1 (0 a 1): las copas llegan al centro de la pantalla, la portada sube, el árbol se desvanece a la mitad */
+  tl.to(pantalla, {y: MEDIO.pant, duration: 1}, 0)
+    .to(copaL, {x: MEDIO.cL.x, y: MEDIO.cL.y, duration: 1}, 0)
+    .to(copaR, {x: MEDIO.cR.x, y: MEDIO.cR.y, duration: 1}, 0)
+    .to(arboles, {opacity: 0.45, duration: 1, ease: 'none'}, 0)
+  /* Choque en el centro (1 a 1.3): inclinación de las copas y chispas */
+    .to(copaL, {rotation: 10, duration: 0.3, ease: 'back.out(2)'}, 1)
+    .to(copaR, {rotation: -10, duration: 0.3, ease: 'back.out(2)'}, 1)
+    .to(sp1, {scale: 1, duration: 0.25, ease: 'back.out(3)'}, 1.05)
+    .to(sp2, {scale: 1, duration: 0.25, ease: 'back.out(3)'}, 1.12)
+  /* Tramo 2 (1.2 a 2.2): las copas y las chispas suben a su lugar final, la portada sale, el árbol desaparece */
+    .to(pantalla, {y: FIN.pant, duration: 1}, 1.2)
+    .to(copaL, {x: FIN.cL.x, y: FIN.cL.y, rotation: 0, duration: 1}, 1.2)
+    .to(copaR, {x: FIN.cR.x, y: FIN.cR.y, rotation: 0, duration: 1}, 1.2)
+    .to(sp1, {x: 158, y: 122, duration: 1}, 1.2)
+    .to(sp2, {x: 200, y: 99, duration: 1}, 1.2)
+    .to(arboles, {opacity: 0, duration: 1, ease: 'none'}, 1.2);
+}
+
+const botones = document.querySelectorAll('.selector button');
+botones.forEach(b => b.addEventListener('click', () => {
+  document.body.dataset.tema = b.dataset.tema;
+  botones.forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+}));
+</script>
+</body>
+</html>
