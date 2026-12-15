@@ -32,7 +32,7 @@
   /* "Feliz" y "Navidad" rotados a 15° (ajuste de Figma); el desplazamiento compensa el giro sobre el centro */
   .set .x-feliz{transform-origin:50% 50%;transform:translate(1px,10px) rotate(15deg)}
   .set .x-titulo{transform-origin:50% 50%;transform:translate(0,46px) rotate(15deg)}
-  .x-arbol{color:var(--acento)}
+  .x-arbol{color:var(--acento);will-change:opacity}
   .x-mesa{color:var(--mesa)}
 
   .estrella{left:18px;top:16px;width:24px;height:24px;fill:var(--texto)}
@@ -163,6 +163,9 @@ if (typeof gsap === 'undefined' || reduce){
   arboles.forEach(el => el.style.opacity = 0);
 } else {
   gsap.registerPlugin(ScrollTrigger);
+  /* Animación fluida: capas en GPU y sin recálculos cuando la barra del navegador del celu aparece/desaparece */
+  gsap.config({force3D: true});
+  ScrollTrigger.config({ignoreMobileResize: true});
   gsap.set(pantalla, {y: ARRIBA.pant});
   gsap.set([copaL, copaR], {transformOrigin: '50% 50%'});
   gsap.set(copaL, {x: ARRIBA.cL.x, y: ARRIBA.cL.y});
@@ -172,8 +175,8 @@ if (typeof gsap === 'undefined' || reduce){
   gsap.set(sp2, {x: 212, y: 282});
 
   const tl = gsap.timeline({
-    defaults: {ease: 'power2.inOut'},
-    scrollTrigger: {trigger: wrap, start: 'top top', end: 'bottom bottom', scrub: 1.2, invalidateOnRefresh: true}
+    defaults: {ease: 'none'},   // movimiento continuo, sin frenadas entre tramos
+    scrollTrigger: {trigger: wrap, start: 'top top', end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true}
   });
   /* Tramo 0 (0 a 1): se lee la portada completa y sube hasta el punto de partida del brindis; entran las copas */
   tl.to(pantalla, {y: INICIO.pant, duration: 1, ease: 'none'}, 0)
