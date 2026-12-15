@@ -40,7 +40,8 @@
 
 
   /* Escena de brindis: viewport de 390 x 844, el contenido sube con el scroll */
-  .wrap{position:relative;height:calc(100vh + 1745px);height:calc(100svh + 1745px)}
+  /* 1745 px de scroll para el brindis + lo que falte para llegar al final del artboard (1724 px) + 96 px para que el selector de color no tape el final */
+  .wrap{position:relative;height:max(calc(100vh + 1841px), 2903px);height:max(calc(100svh + 1841px), 2903px)}
   .escena{position:sticky;top:0;width:390px;height:100vh;height:100svh;margin:0 auto;overflow:hidden;background:var(--fondo);transition:background-color .3s}
   .escena .pantalla{position:absolute;top:0;left:0;margin:0;will-change:transform}
   .copa,.spark{position:absolute;left:0;top:0;z-index:2;color:var(--dibujo);will-change:transform;transform-origin:50% 50%;pointer-events:none}
@@ -97,6 +98,7 @@
 <script>
 /* Escena de brindis con GSAP + ScrollTrigger. Estados medidos sobre los frames de Figma. */
 const wrap = document.getElementById('wrap');
+const escena = document.getElementById('escena');
 const pantalla = document.getElementById('pantalla');
 const copaL = document.getElementById('copa-l');
 const copaR = document.getElementById('copa-r');
@@ -133,7 +135,7 @@ if (typeof gsap === 'undefined' || reduce){
 
   const tl = gsap.timeline({
     defaults: {ease: 'power2.inOut'},
-    scrollTrigger: {trigger: wrap, start: 'top top', end: 'bottom bottom', scrub: 1.2}
+    scrollTrigger: {trigger: wrap, start: 'top top', end: 'bottom bottom', scrub: 1.2, invalidateOnRefresh: true}
   });
   /* Tramo 0 (0 a 1): se lee la portada completa y sube hasta el punto de partida del brindis; entran las copas */
   tl.to(pantalla, {y: INICIO.pant, duration: 1, ease: 'none'}, 0)
@@ -156,6 +158,16 @@ if (typeof gsap === 'undefined' || reduce){
     .to(sp1, {x: 158, y: 122, duration: 1}, 2.2)
     .to(sp2, {x: 200, y: 99, duration: 1}, 2.2)
     .to(arboles, {opacity: 0, duration: 1, ease: 'none'}, 2.2);
+  /* Tramo 3: después del brindis, todo sigue subiendo hasta ver el final de la página (la mesa completa) */
+  const ARTBOARD = 1724;
+  const MARGEN = 96;                                                              // espacio libre bajo el selector de color
+  const resto = () => Math.max(0, ARTBOARD + MARGEN - escena.clientHeight + FIN.pant);   // px que faltan ver
+  const durResto = Math.max(0.01, resto() / 545);                                  // ~545 px de scroll por tramo
+  tl.to(pantalla, {y: () => FIN.pant - resto(), duration: durResto, ease: 'none'}, 3.2)
+    .to(copaL, {y: () => FIN.cL.y - resto(), duration: durResto, ease: 'none'}, 3.2)
+    .to(copaR, {y: () => FIN.cR.y - resto(), duration: durResto, ease: 'none'}, 3.2)
+    .to(sp1, {y: () => 122 - resto(), duration: durResto, ease: 'none'}, 3.2)
+    .to(sp2, {y: () => 99 - resto(), duration: durResto, ease: 'none'}, 3.2);
 }
 
 const botones = document.querySelectorAll('.selector button');
