@@ -6,12 +6,12 @@ FILES={
  'titulo':lambda f,s:'Layer_1.svg',
  'feliz':lambda f,s:'Layer_1-1.svg',
  'arbol':lambda f,s:'Layer_1-2.svg',
- 'mesa':lambda f,s:f'Ilus-{s}.svg',
+ 'mesa':lambda f,s:None,   # la mesa sale de fuente/mesa-<colorway>.svg
 }
 POS={'titulo':(0,340),'feliz':(1,63),'arbol':(110,777),'mesa':(0,1172)}
 CLS={'titulo':'x-titulo','feliz':'x-feliz','arbol':'x-arbol','mesa':'x-mesa'}
 # color de fondo y de tinta del dibujo de la mesa, tal como vienen en cada export
-BG_INK={'crema':('#F0F2DD','#660000'),'bordo':('#660000','#C4B496'),'oliva':('#454820','#C4B496')}
+BG_INK={'crema':('#F0F2DD','#93866C'),'bordo':('#660000','#C4B496'),'oliva':('#454820','#C4B496')}
 
 def svg_block(path, key, setname):
     t=open(path,encoding='utf8').read()
@@ -32,7 +32,7 @@ def svg_block(path, key, setname):
 img=base64.b64encode(open('stamp_small.png','rb').read()).decode()
 sets_html=[]
 for setname,(folder,low) in SETS.items():
-    blocks=''.join(svg_block(SRC+folder+'/'+FILES[k](folder,low), k, setname) for k in ['titulo','feliz','arbol','mesa'])
+    blocks=''.join(svg_block((f'mesa-{setname}.svg' if k=='mesa' else SRC+folder+'/'+FILES[k](folder,low)), k, setname) for k in ['titulo','feliz','arbol','mesa'])
     sets_html.append(f'<div class="set" data-set="{setname}">{blocks}</div>')
 html=open('template.html',encoding='utf8').read()
 def inline_svg(path, prefix):
